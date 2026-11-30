@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     }
     if (process.env.VERCEL_ENV === "production" && !/^(sk|rk)_live_/.test(key)) {
       return NextResponse.json(
-        { error: "STRIPE_SECRET_KEY in Vercel is not a live key (it must start with sk_live_)." },
+        { error: "STRIPE_SECRET_KEY in Vercel is not a live key (it must start with sk_live_ or rk_live_)." },
         { status: 500 }
       );
     }
@@ -36,6 +36,9 @@ export async function POST(req: Request) {
       cancel_url: `${base}/dashboard?canceled=1`,
     });
 
+    if (process.env.VERCEL_ENV === "production" && !session.livemode) {
+      return NextResponse.json({ error: "Stripe returned a test-mode checkout. Check production credentials." }, { status: 500 });
+    }
     return NextResponse.json({ url: session.url });
   } catch (err) {
     console.error(err);

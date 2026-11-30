@@ -1,10 +1,11 @@
 import Stripe from "stripe";
 
 export function stripe() {
-  if (!process.env.STRIPE_SECRET_KEY) {
+  const key = (process.env.STRIPE_SECRET_KEY || "").trim();
+  if (!key) {
     throw new Error("STRIPE_SECRET_KEY is not set");
   }
-  return new Stripe(process.env.STRIPE_SECRET_KEY);
+  return new Stripe(key);
 }
 
 export function appUrl(req: Request) {
